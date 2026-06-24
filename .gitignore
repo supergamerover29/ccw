@@ -1,0 +1,24 @@
+```
+# Dependencies
+node_modules/
+
+# Logs and temp files
+*.log
+*.tmp
+
+# Environment variables
+.env
+.env.local
+.env.
+
+# IDE and editor files
+.vscode/
+
+# Package lock file
+package-lock.json
+
+# Coverage reports (from fluent-ffmpeg example)
+coverage/
+*.info
+
+```
