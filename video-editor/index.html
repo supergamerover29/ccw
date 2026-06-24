@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎬 Editor de Video Profesional</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .main-content {
+            padding: 30px;
+        }
+
+        .upload-section {
+            border: 3px dashed #667eea;
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 30px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .upload-section:hover {
+            background: #f0f4ff;
+            border-color: #764ba2;
+        }
+
+        .upload-section.dragover {
+            background: #e8eeff;
+            border-color: #764ba2;
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 4em;
+            margin-bottom: 15px;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .video-info {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            display: none;
+        }
+
+        .video-info.active {
+            display: block;
+        }
+
+        .video-preview {
+            width: 100%;
+            max-width: 600px;
+            margin: 20px auto;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .tool-card {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+            transition: all 0.3s ease;
+        }
+
+        .tool-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .tool-card h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .tool-card label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .tool-card input,
+        .tool-card select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            font-size: 1em;
+        }
+
+        .tool-card input:focus,
+        .tool-card select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .status-message {
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .status-message.success {
+            background: #d4edda;
+            color: #155724;
+            display: block;
+        }
+
+        .status-message.error {
+            background: #f8d7da;
+            color: #721c24;
+            display: block;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .download-link {
+            display: inline-block;
+            margin-top: 10px;
+            color: #667eea;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .download-link:hover {
+            text-decoration: underline;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .info-item {
+            background: white;
+            padding: 15px;
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        .info-item strong {
+            color: #667eea;
+            display: block;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+
+        .info-item span {
+            font-size: 1.1em;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎬 Editor de Video Profesional</h1>
+            <p>Edita tus videos con herramientas reales usando FFmpeg</p>
+        </header>
+
+        <div class="main-content">
+            <!-- Upload Section -->
+            <div class="upload-section" id="dropZone">
+                <div class="upload-icon">📁</div>
+                <h2>Arrastra tu video aquí o haz clic para seleccionar</h2>
+                <p style="margin: 15px 0; color: #666;">Formatos soportados: MP4, AVI, MOV, MKV, WEBM</p>
+                <input type="file" id="fileInput" accept="video/*">
+                <button class="btn" onclick="document.getElementById('fileInput').click()">
+                    Seleccionar Archivo
+                </button>
+            </div>
+
+            <!-- Video Info Section -->
+            <div class="video-info" id="videoInfo">
+                <h3 style="color: #667eea; margin-bottom: 15px;">📊 Información del Video</h3>
+                <video class="video-preview" id="videoPreview" controls></video>
+                <div class="info-grid" id="infoGrid"></div>
+            </div>
+
+            <!-- Tools Grid -->
+            <div class="tools-grid">
+                <!-- Trim Tool -->
+                <div class="tool-card">
+                    <h3>✂️ Recortar Video</h3>
+                    <label>Tiempo de inicio (segundos):</label>
+                    <input type="number" id="trimStart" step="0.1" min="0" value="0">
+                    <label>Duración (segundos):</label>
+                    <input type="number" id="trimDuration" step="0.1" min="0.1" value="10">
+                    <button class="btn" onclick="trimVideo()">Recortar</button>
+                    <div class="status-message" id="trimStatus"></div>
+                </div>
+
+                <!-- Resize Tool -->
+                <div class="tool-card">
+                    <h3>📐 Cambiar Resolución</h3>
+                    <label>Ancho (píxeles):</label>
+                    <input type="number" id="resizeWidth" placeholder="Ej: 1280">
+                    <label>Alto (píxeles):</label>
+                    <input type="number" id="resizeHeight" placeholder="Ej: 720">
+                    <button class="btn" onclick="resizeVideo()">Redimensionar</button>
+                    <div class="status-message" id="resizeStatus"></div>
+                </div>
+
+                <!-- Extract Audio Tool -->
+                <div class="tool-card">
+                    <h3>🎵 Extraer Audio</h3>
+                    <p style="color: #666; margin-bottom: 15px;">Extrae el audio del video en formato MP3</p>
+                    <button class="btn" onclick="extractAudio()">Extraer Audio</button>
+                    <div class="status-message" id="audioStatus"></div>
+                </div>
+
+                <!-- Convert Format Tool -->
+                <div class="tool-card">
+                    <h3>🔄 Convertir Formato</h3>
+                    <label>Formato de salida:</label>
+                    <select id="convertFormat">
+                        <option value="mp4">MP4</option>
+                        <option value="avi">AVI</option>
+                        <option value="webm">WEBM</option>
+                        <option value="mkv">MKV</option>
+                    </select>
+                    <button class="btn" onclick="convertVideo()">Convertir</button>
+                    <div class="status-message" id="convertStatus"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3000';
+        let currentFile = null;
+
+        // Drag and Drop functionality
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropZone.addEventListener(eventName, () => dropZone.classList.add('dragover'), false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, () => dropZone.classList.remove('dragover'), false);
+        });
+
+        dropZone.addEventListener('drop', handleDrop, false);
+        fileInput.addEventListener('change', handleFileSelect, false);
+
+        function handleDrop(e) {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            handleFiles(files);
+        }
+
+        function handleFileSelect(e) {
+            const files = e.target.files;
+            handleFiles(files);
+        }
+
+        function handleFiles(files) {
+            if (files.length > 0) {
+                uploadFile(files[0]);
+            }
+        }
+
+        async function uploadFile(file) {
+            const formData = new FormData();
+            formData.append('video', file);
+
+            try {
+                const response = await fetch(`${API_URL}/upload`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    currentFile = data.fileId;
+                    showVideoInfo(data);
+                    showMessage('dropZone', '✅ Video subido exitosamente', 'success');
+                } else {
+                    showMessage('dropZone', `❌ Error: ${data.error}`, 'error');
+                }
+            } catch (error) {
+                showMessage('dropZone', `❌ Error de conexión: ${error.message}`, 'error');
+            }
+        }
+
+        async function showVideoInfo(fileData) {
+            const formData = new FormData();
+            formData.append('video', document.getElementById('fileInput').files[0]);
+
+            try {
+                const response = await fetch(`${API_URL}/info`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    document.getElementById('videoInfo').classList.add('active');
+                    
+                    const videoPreview = document.getElementById('videoPreview');
+                    videoPreview.src = `${API_URL}${fileData.filePath}`;
+                    videoPreview.style.display = 'block';
+
+                    const infoGrid = document.getElementById('infoGrid');
+                    infoGrid.innerHTML = `
+                        <div class="info-item">
+                            <strong>Duración</strong>
+                            <span>${formatTime(data.duration)}</span>
+                        </div>
+                        <div class="info-item">
+                            <strong>Tamaño</strong>
+                            <span>${formatSize(data.size)}</span>
+                        </div>
+                        <div class="info-item">
+                            <strong>Bitrate</strong>
+                            <span>${(data.bitrate / 1000).toFixed(0)} kbps</span>
+                        </div>
+                        ${data.streams.filter(s => s.codec_type === 'video').map(s => `
+                            <div class="info-item">
+                                <strong>Resolución</strong>
+                                <span>${s.width} x ${s.height}</span>
+                            </div>
+                            <div class="info-item">
+                                <strong>FPS</strong>
+                                <span>${parseFloat(s.fps.split('/')[0] / s.fps.split('/')[1]).toFixed(2)}</span>
+                            </div>
+                        `).join('')}
+                    `;
+                }
+            } catch (error) {
+                console.error('Error getting video info:', error);
+            }
+        }
+
+        async function trimVideo() {
+            const file = document.getElementById('fileInput').files[0];
+            if (!file) return alert('Primero sube un video');
+
+            const startTime = document.getElementById('trimStart').value;
+            const duration = document.getElementById('trimDuration').value;
+
+            const formData = new FormData();
+            formData.append('video', file);
+            formData.append('startTime', startTime);
+            formData.append('duration', duration);
+
+            setStatus('trimStatus', '⏳ Procesando...', 'loading');
+
+            try {
+                const response = await fetch(`${API_URL}/trim`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    setStatus('trimStatus', `✅ Video recortado exitosamente<br>
+                        <a href="${API_URL}${data.outputPath}" class="download-link" download>⬇️ Descargar video</a>`, 'success');
+                } else {
+                    setStatus('trimStatus', `❌ Error: ${data.error}`, 'error');
+                }
+            } catch (error) {
+                setStatus('trimStatus', `❌ Error de conexión: ${error.message}`, 'error');
+            }
+        }
+
+        async function resizeVideo() {
+            const file = document.getElementById('fileInput').files[0];
+            if (!file) return alert('Primero sube un video');
+
+            const width = document.getElementById('resizeWidth').value;
+            const height = document.getElementById('resizeHeight').value;
+
+            if (!width && !height) return alert('Ingresa al menos ancho o alto');
+
+            const formData = new FormData();
+            formData.append('video', file);
+            if (width) formData.append('width', width);
+            if (height) formData.append('height', height);
+
+            setStatus('resizeStatus', '⏳ Procesando...', 'loading');
+
+            try {
+                const response = await fetch(`${API_URL}/resize`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    setStatus('resizeStatus', `✅ Video redimensionado exitosamente<br>
+                        <a href="${API_URL}${data.outputPath}" class="download-link" download>⬇️ Descargar video</a>`, 'success');
+                } else {
+                    setStatus('resizeStatus', `❌ Error: ${data.error}`, 'error');
+                }
+            } catch (error) {
+                setStatus('resizeStatus', `❌ Error de conexión: ${error.message}`, 'error');
+            }
+        }
+
+        async function extractAudio() {
+            const file = document.getElementById('fileInput').files[0];
+            if (!file) return alert('Primero sube un video');
+
+            const formData = new FormData();
+            formData.append('video', file);
+
+            setStatus('audioStatus', '⏳ Extrayendo audio...', 'loading');
+
+            try {
+                const response = await fetch(`${API_URL}/extract-audio`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    setStatus('audioStatus', `✅ Audio extraído exitosamente<br>
+                        <a href="${API_URL}${data.outputPath}" class="download-link" download>⬇️ Descargar MP3</a>`, 'success');
+                } else {
+                    setStatus('audioStatus', `❌ Error: ${data.error}`, 'error');
+                }
+            } catch (error) {
+                setStatus('audioStatus', `❌ Error de conexión: ${error.message}`, 'error');
+            }
+        }
+
+        async function convertVideo() {
+            const file = document.getElementById('fileInput').files[0];
+            if (!file) return alert('Primero sube un video');
+
+            const format = document.getElementById('convertFormat').value;
+
+            const formData = new FormData();
+            formData.append('video', file);
+            formData.append('format', format);
+
+            setStatus('convertStatus', '⏳ Convirtiendo...', 'loading');
+
+            try {
+                const response = await fetch(`${API_URL}/convert`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    setStatus('convertStatus', `✅ Video convertido a ${format.toUpperCase()} exitosamente<br>
+                        <a href="${API_URL}${data.outputPath}" class="download-link" download>⬇️ Descargar video</a>`, 'success');
+                } else {
+                    setStatus('convertStatus', `❌ Error: ${data.error}`, 'error');
+                }
+            } catch (error) {
+                setStatus('convertStatus', `❌ Error de conexión: ${error.message}`, 'error');
+            }
+        }
+
+        function setStatus(elementId, message, type) {
+            const element = document.getElementById(elementId);
+            element.innerHTML = message.includes('⏳') ? `<span class="loading"></span>${message}` : message;
+            element.className = `status-message ${type}`;
+        }
+
+        function showMessage(elementId, message, type) {
+            const element = document.getElementById(elementId);
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `status-message ${type}`;
+            msgDiv.innerHTML = message;
+            element.appendChild(msgDiv);
+            setTimeout(() => msgDiv.remove(), 5000);
+        }
+
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function formatSize(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1048576) return (bytes / 1024).toFixed(2) + ' KB';
+            return (bytes / 1048576).toFixed(2) + ' MB';
+        }
+    </script>
+</body>
+</html>
